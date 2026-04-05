@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>汉语学习 · Học Tiếng Trung HSK</title>
+  <meta name="description" content="Nền tảng học tiếng Trung toàn diện - Từ vựng HSK 1-7, Quiz tương tác, Flashcard, Ngữ pháp cấu trúc câu. Phù hợp cho người đi làm.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- ===== LOGIN SCREEN ===== -->
+  <div class="login-overlay" id="login-overlay">
+    <div class="login-particles" id="login-particles"></div>
+    <div class="login-box" id="login-box">
+      <div class="login-logo">
+        <span class="login-logo-char">汉</span>
+        <div>
+          <div class="login-logo-title">HSK Master</div>
+          <div class="login-logo-sub">Học Tiếng Trung Chuyên Sâu</div>
+        </div>
+      </div>
+
+      <div class="login-welcome">
+        <h2>Chào mừng trở lại 👋</h2>
+        <p>Đăng nhập để tiếp tục hành trình học tiếng Trung</p>
+      </div>
+
+      <form class="login-form" id="login-form" onsubmit="handleLogin(event)">
+        <div class="login-field">
+          <label for="login-user">Tài khoản</label>
+          <div class="login-input-wrap">
+            <span class="login-input-icon">👤</span>
+            <input type="text" id="login-user" placeholder="Nhập tài khoản..." autocomplete="username" spellcheck="false">
+          </div>
+        </div>
+        <div class="login-field">
+          <label for="login-pass">Mật khẩu</label>
+          <div class="login-input-wrap">
+            <span class="login-input-icon">🔒</span>
+            <input type="password" id="login-pass" placeholder="Nhập mật khẩu..." autocomplete="current-password">
+            <button type="button" class="login-eye-btn" id="login-eye" onclick="toggleLoginPw()">👁</button>
+          </div>
+        </div>
+
+        <div class="login-error" id="login-error">❌ Tài khoản hoặc mật khẩu không đúng!</div>
+
+        <button type="submit" class="login-submit" id="login-submit">
+          <span id="login-btn-text">🚀 Đăng Nhập</span>
+        </button>
+      </form>
+
+      <div class="login-footer">
+        <div class="login-features">
+          <span>📚 11,000+ từ HSK</span>
+          <span>🎯 Quiz tương tác</span>
+          <span>📊 Theo dõi tiến độ</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Login Logic (inline for speed) -->
+  <script>
+    (function() {
+      // Credentials
+      const CREDS = { user: 'duyenyeu', pass: 'duyenyeu' };
+      const SESSION_KEY = 'hsk_auth_session';
+
+      // Check existing session
+      if (sessionStorage.getItem(SESSION_KEY) === 'ok') {
+        document.getElementById('login-overlay').style.display = 'none';
+        return;
+      }
+
+      // Generate floating particles
+      const pContainer = document.getElementById('login-particles');
+      const chars = ['汉','语','学','习','词','句','拼','音','字','书','读','写'];
+      for (let i = 0; i < 20; i++) {
+        const p = document.createElement('div');
+        p.className = 'login-particle';
+        p.textContent = chars[Math.floor(Math.random() * chars.length)];
+        p.style.cssText = `
+          left:${Math.random()*100}%;
+          top:${Math.random()*100}%;
+          animation-delay:${Math.random()*6}s;
+          animation-duration:${6 + Math.random()*8}s;
+          font-size:${16 + Math.random()*24}px;
+          opacity:${0.05 + Math.random()*0.1};
+        `;
+        pContainer.appendChild(p);
+      }
+
+      window.handleLogin = function(e) {
+        e.preventDefault();
+        const user = document.getElementById('login-user').value.trim();
+        const pass = document.getElementById('login-pass').value;
+        const btn = document.getElementById('login-submit');
+        const errEl = document.getElementById('login-error');
+
+        // Loading state
+        btn.disabled = true;
+        document.getElementById('login-btn-text').textContent = '⏳ Đang kiểm tra...';
+        errEl.style.display = 'none';
+
+        setTimeout(() => {
+          if (user === CREDS.user && pass === CREDS.pass) {
+            // Success
+            sessionStorage.setItem(SESSION_KEY, 'ok');
+            document.getElementById('login-box').style.animation = 'loginSuccess 0.5s ease forwards';
+            setTimeout(() => {
+              document.getElementById('login-overlay').style.animation = 'fadeOut 0.4s ease forwards';
+              setTimeout(() => {
+                document.getElementById('login-overlay').style.display = 'none';
+              }, 400);
+            }, 300);
+          } else {
+            // Error — shake
+            btn.disabled = false;
+            document.getElementById('login-btn-text').textContent = '🚀 Đăng Nhập';
+            errEl.style.display = 'block';
+            document.getElementById('login-box').classList.add('login-shake');
+            setTimeout(() => document.getElementById('login-box').classList.remove('login-shake'), 600);
+          }
+        }, 600);
+      };
+
+      window.toggleLoginPw = function() {
+        const inp = document.getElementById('login-pass');
+        const eye = document.getElementById('login-eye');
+        if (inp.type === 'password') {
+          inp.type = 'text';
+          eye.textContent = '🙈';
+        } else {
+          inp.type = 'password';
+          eye.textContent = '👁';
+        }
+      };
+
+      // Auto-focus
+      setTimeout(() => document.getElementById('login-user')?.focus(), 100);
+    })();
+  </script>
+
+  <!-- Sidebar Navigation -->
+
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-char">汉</span>
+      <div class="logo-text">
+        <h1>HSK Master</h1>
+        <span>Học Tiếng Trung</span>
+      </div>
+    </div>
+    <ul class="nav-menu">
+      <li class="nav-item active" data-page="dashboard" id="nav-dashboard">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">Tổng Quan</span>
+      </li>
+      <li class="nav-item" data-page="vocabulary" id="nav-vocabulary">
+        <span class="nav-icon">📚</span>
+        <span class="nav-label">Từ Vựng HSK</span>
+      </li>
+      <li class="nav-item" data-page="grammar" id="nav-grammar">
+        <span class="nav-icon">📝</span>
+        <span class="nav-label">Ngữ Pháp</span>
+      </li>
+      <li class="nav-item" data-page="flashcard" id="nav-flashcard">
+        <span class="nav-icon">🃏</span>
+        <span class="nav-label">Flashcard</span>
+      </li>
+      <li class="nav-item" data-page="quiz" id="nav-quiz">
+        <span class="nav-icon">🎯</span>
+        <span class="nav-label">Quiz</span>
+      </li>
+      <li class="nav-item" data-page="progress" id="nav-progress">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">Tiến Độ</span>
+      </li>
+      <li class="nav-item" data-page="search" id="nav-search">
+        <span class="nav-icon">🔍</span>
+        <span class="nav-label">Tìm Kiếm</span>
+      </li>
+      <li class="nav-item" data-page="datahub" id="nav-datahub">
+        <span class="nav-icon">📡</span>
+        <span class="nav-label">Data Hub</span>
+        <span class="nav-badge">NEW</span>
+      </li>
+    </ul>
+    <div class="sidebar-footer">
+      <div class="streak-widget">
+        <span>🔥</span>
+        <div>
+          <div class="streak-num" id="streak-count">0</div>
+          <div class="streak-label">ngày liên tiếp</div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile Toggle -->
+  <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle Sidebar">☰</button>
+
+  <!-- Main Content -->
+  <main class="main-content" id="main-content">
+
+    <!-- ===== DASHBOARD PAGE ===== -->
+    <section class="page active" id="page-dashboard">
+      <div class="page-header">
+        <h2>Chào mừng trở lại! 👋</h2>
+        <p class="page-subtitle">Hôm nay bạn muốn học gì?</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card" id="stat-words-learned">
+          <div class="stat-icon">📖</div>
+          <div class="stat-value" id="stat-words-num">0</div>
+          <div class="stat-label">Từ đã xem</div>
+        </div>
+        <div class="stat-card" id="stat-known">
+          <div class="stat-icon">✅</div>
+          <div class="stat-value" id="stat-known-num">0</div>
+          <div class="stat-label">Đã thuộc</div>
+        </div>
+        <div class="stat-card" id="stat-quiz-avg">
+          <div class="stat-icon">🎯</div>
+          <div class="stat-value" id="stat-quiz-num">-</div>
+          <div class="stat-label">Điểm Quiz TB</div>
+        </div>
+        <div class="stat-card" id="stat-total-words">
+          <div class="stat-icon">🗃️</div>
+          <div class="stat-value" id="stat-total-num">0</div>
+          <div class="stat-label">Tổng từ vựng</div>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="dashboard-card">
+          <h3>📊 Tiến Độ HSK</h3>
+          <div class="hsk-levels" id="hsk-progress-bars"></div>
+        </div>
+        <div class="dashboard-card">
+          <h3>⚡ Học Nhanh</h3>
+          <div class="quick-actions">
+            <button class="quick-btn" onclick="startQuickStudy('hsk1')">
+              <span>HSK 1</span><small>Cơ bản</small>
+            </button>
+            <button class="quick-btn" onclick="startQuickStudy('hsk2')">
+              <span>HSK 2</span><small>Sơ cấp</small>
+            </button>
+            <button class="quick-btn" onclick="startQuickStudy('hsk3')">
+              <span>HSK 3</span><small>Trung cấp</small>
+            </button>
+            <button class="quick-btn" onclick="startQuickStudy('hsk4')">
+              <span>HSK 4</span><small>Cao cấp</small>
+            </button>
+            <button class="quick-btn" onclick="startQuickStudy('hsk5')">
+              <span>HSK 5</span><small>Thông thạo</small>
+            </button>
+            <button class="quick-btn" onclick="startQuickStudy('hsk6')">
+              <span>HSK 6</span><small>Nâng cao</small>
+            </button>
+          </div>
+        </div>
+        <div class="dashboard-card">
+          <h3>📅 Ôn Tập Hôm Nay</h3>
+          <div id="review-today" class="review-list">
+            <div class="loading-placeholder">Đang tải từ cần ôn...</div>
+          </div>
+        </div>
+        <div class="dashboard-card">
+          <h3>📈 Lịch Sử Quiz</h3>
+          <div id="quiz-history-mini" class="history-list">
+            <div class="empty-state-small">Chưa có quiz nào</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== VOCABULARY PAGE ===== -->
+    <section class="page" id="page-vocabulary">
+      <div class="page-header">
+        <h2>📚 Từ Vựng HSK</h2>
+        <p class="page-subtitle">Hơn 11,000 từ vựng từ HSK 1-7</p>
+      </div>
+
+      <div class="vocab-controls">
+        <div class="filter-group">
+          <label>Cấp độ HSK:</label>
+          <div class="hsk-filter-btns">
+            <button class="filter-btn active" data-level="all">Tất cả</button>
+            <button class="filter-btn" data-level="1">HSK 1</button>
+            <button class="filter-btn" data-level="2">HSK 2</button>
+            <button class="filter-btn" data-level="3">HSK 3</button>
+            <button class="filter-btn" data-level="4">HSK 4</button>
+            <button class="filter-btn" data-level="5">HSK 5</button>
+            <button class="filter-btn" data-level="6">HSK 6</button>
+            <button class="filter-btn" data-level="7">HSK 7+</button>
+          </div>
+        </div>
+        <div class="filter-group">
+          <label>Từ loại:</label>
+          <select id="pos-filter" class="select-input">
+            <option value="all">Tất cả</option>
+            <option value="n">Danh từ (名词)</option>
+            <option value="v">Động từ (动词)</option>
+            <option value="a">Tính từ (形容词)</option>
+            <option value="d">Phó từ (副词)</option>
+            <option value="p">Giới từ (介词)</option>
+            <option value="c">Liên từ (连词)</option>
+            <option value="m">Số từ (数词)</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Chủ đề:</label>
+          <select id="topic-filter" class="select-input">
+            <option value="all">Tất cả chủ đề</option>
+          </select>
+        </div>
+        <div class="vocab-search-wrap">
+          <input type="text" id="vocab-search" placeholder="🔍 Tìm từ vựng..." class="search-input">
+        </div>
+        <div class="filter-group">
+          <label>Sắp xếp theo:</label>
+          <select id="sort-filter" class="select-input">
+            <option value="level">HSK Level</option>
+            <option value="freq">Tần suất</option>
+            <option value="alpha">A-Z</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="vocab-info-bar">
+        <span id="vocab-count-display">Đang tải...</span>
+        <div class="display-options">
+          <button class="view-btn active" id="view-grid" title="Dạng thẻ">⊞</button>
+          <button class="view-btn" id="view-list" title="Dạng danh sách">☰</button>
+        </div>
+      </div>
+
+      <div class="vocab-grid" id="vocab-grid">
+        <div class="loading-container">
+          <div class="loading-spinner"></div>
+          <p>Đang tải dữ liệu HSK...</p>
+        </div>
+      </div>
+
+      <div class="pagination" id="vocab-pagination"></div>
+    </section>
+
+    <!-- ===== GRAMMAR PAGE ===== -->
+    <section class="page" id="page-grammar">
+      <div class="page-header">
+        <h2>📝 Ngữ Pháp & Cấu Trúc Câu</h2>
+        <p class="page-subtitle">50+ mẫu ngữ pháp quan trọng từ HSK 1-6</p>
+      </div>
+
+      <div class="grammar-filter">
+        <button class="filter-btn active" data-glevel="all">Tất cả</button>
+        <button class="filter-btn" data-glevel="1-2">HSK 1-2 (Cơ bản)</button>
+        <button class="filter-btn" data-glevel="3-4">HSK 3-4 (Trung cấp)</button>
+        <button class="filter-btn" data-glevel="5-6">HSK 5-6 (Nâng cao)</button>
+      </div>
+
+      <div class="grammar-grid" id="grammar-grid"></div>
+    </section>
+
+    <!-- ===== FLASHCARD PAGE ===== -->
+    <section class="page" id="page-flashcard">
+      <div class="page-header">
+        <h2>🃏 Flashcard</h2>
+        <p class="page-subtitle">Học từ vựng theo phương pháp ghi nhớ lật thẻ</p>
+      </div>
+
+      <div class="flashcard-controls">
+        <div class="filter-group">
+          <label>Chọn cấp độ:</label>
+          <select id="fc-level-select" class="select-input">
+            <option value="all">Tất cả HSK</option>
+            <option value="1">HSK 1</option>
+            <option value="2">HSK 2</option>
+            <option value="3">HSK 3</option>
+            <option value="4">HSK 4</option>
+            <option value="5">HSK 5</option>
+            <option value="6">HSK 6</option>
+            <option value="review">Cần ôn lại</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Số thẻ:</label>
+          <select id="fc-count-select" class="select-input">
+            <option value="10">10 thẻ</option>
+            <option value="20" selected>20 thẻ</option>
+            <option value="50">50 thẻ</option>
+            <option value="100">100 thẻ</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Mặt trước:</label>
+          <select id="fc-front-select" class="select-input">
+            <option value="chinese">Chữ Hán</option>
+            <option value="pinyin">Pinyin</option>
+            <option value="meaning">Nghĩa tiếng Việt</option>
+          </select>
+        </div>
+        <button class="btn-primary" id="fc-start-btn" onclick="startFlashcard()">▶ Bắt đầu</button>
+      </div>
+
+      <div class="flashcard-area" id="flashcard-area" style="display:none">
+        <div class="fc-progress-bar">
+          <div class="fc-progress-fill" id="fc-progress-fill"></div>
+        </div>
+        <div class="fc-counter" id="fc-counter">1 / 20</div>
+
+        <div class="flashcard-wrapper">
+          <div class="flashcard" id="flashcard" onclick="flipCard()">
+            <div class="flashcard-front" id="fc-front">
+              <div class="fc-level-badge" id="fc-level-badge">HSK 1</div>
+              <div class="fc-main" id="fc-front-main">愛</div>
+              <div class="fc-sub" id="fc-front-sub">← Nhấn để lật →</div>
+            </div>
+            <div class="flashcard-back" id="fc-back">
+              <div class="fc-back-pinyin" id="fc-back-pinyin">ài</div>
+              <div class="fc-back-char" id="fc-back-char">爱</div>
+              <div class="fc-back-meaning" id="fc-back-meaning">tình yêu; yêu</div>
+              <div class="fc-back-pos" id="fc-back-pos">động từ / danh từ</div>
+              <div class="fc-back-example" id="fc-back-example"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fc-buttons" id="fc-buttons" style="display:none">
+          <button class="fc-btn fc-btn-wrong" onclick="rateCard('hard')">😰 Chưa thuộc</button>
+          <button class="fc-btn fc-btn-ok" onclick="rateCard('ok')">🤔 Ổn</button>
+          <button class="fc-btn fc-btn-correct" onclick="rateCard('easy')">✅ Đã thuộc</button>
+        </div>
+
+        <div class="fc-nav-btns">
+          <button class="btn-secondary" onclick="prevCard()">← Trước</button>
+          <button class="btn-secondary" onclick="skipCard()">Bỏ qua →</button>
+        </div>
+      </div>
+
+      <div class="fc-result" id="fc-result" style="display:none">
+        <div class="result-emoji">🎉</div>
+        <h3>Hoàn thành bộ thẻ!</h3>
+        <div class="result-stats-grid">
+          <div class="result-stat">
+            <div class="result-stat-val" id="fc-result-easy">0</div>
+            <div class="result-stat-label">✅ Đã thuộc</div>
+          </div>
+          <div class="result-stat">
+            <div class="result-stat-val" id="fc-result-ok">0</div>
+            <div class="result-stat-label">🤔 Ổn</div>
+          </div>
+          <div class="result-stat">
+            <div class="result-stat-val" id="fc-result-hard">0</div>
+            <div class="result-stat-label">😰 Cần ôn</div>
+          </div>
+        </div>
+        <div class="result-actions">
+          <button class="btn-primary" onclick="retryHard()">🔄 Ôn từ chưa thuộc</button>
+          <button class="btn-secondary" onclick="resetFlashcard()">🔙 Chọn bộ mới</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== QUIZ PAGE ===== -->
+    <section class="page" id="page-quiz">
+      <div class="page-header">
+        <h2>🎯 Quiz Tiếng Trung</h2>
+        <p class="page-subtitle">Kiểm tra kiến thức với 6 dạng bài tập</p>
+      </div>
+
+      <!-- Quiz Setup -->
+      <div class="quiz-setup" id="quiz-setup">
+        <div class="quiz-type-grid">
+          <div class="quiz-type-card active" data-type="meaning" id="qt-meaning">
+            <div class="qt-icon">🎯</div>
+            <h4>Chọn Nghĩa</h4>
+            <p>Xem chữ Hán, chọn nghĩa đúng</p>
+          </div>
+          <div class="quiz-type-card" data-type="hanzi" id="qt-hanzi">
+            <div class="qt-icon">漢</div>
+            <h4>Chọn Chữ Hán</h4>
+            <p>Xem nghĩa, chọn chữ Hán đúng</p>
+          </div>
+          <div class="quiz-type-card" data-type="pinyin" id="qt-pinyin">
+            <div class="qt-icon">pīn</div>
+            <h4>Chọn Pinyin</h4>
+            <p>Xem chữ Hán, chọn pinyin đúng</p>
+          </div>
+          <div class="quiz-type-card" data-type="fill" id="qt-fill">
+            <div class="qt-icon">📝</div>
+            <h4>Điền Pinyin</h4>
+            <p>Xem chữ Hán, gõ pinyin</p>
+          </div>
+          <div class="quiz-type-card" data-type="listening" id="qt-listening">
+            <div class="qt-icon">🔊</div>
+            <h4>Nghe & Chọn</h4>
+            <p>Nghe phát âm, chọn từ đúng</p>
+          </div>
+          <div class="quiz-type-card" data-type="mixed" id="qt-mixed">
+            <div class="qt-icon">🎲</div>
+            <h4>Hỗn Hợp</h4>
+            <p>Kết hợp tất cả dạng câu hỏi</p>
+          </div>
+        </div>
+
+        <div class="quiz-options">
+          <div class="option-group">
+            <label>Cấp độ HSK:</label>
+            <select id="quiz-level" class="select-input">
+              <option value="all">Tất cả</option>
+              <option value="1">HSK 1</option>
+              <option value="2">HSK 2</option>
+              <option value="3">HSK 3</option>
+              <option value="4">HSK 4</option>
+              <option value="5">HSK 5</option>
+              <option value="6">HSK 6</option>
+            </select>
+          </div>
+          <div class="option-group">
+            <label>Số câu hỏi:</label>
+            <select id="quiz-count" class="select-input">
+              <option value="10">10 câu</option>
+              <option value="20" selected>20 câu</option>
+              <option value="30">30 câu</option>
+              <option value="50">50 câu</option>
+            </select>
+          </div>
+          <div class="option-group">
+            <label>Thời gian/câu:</label>
+            <select id="quiz-time" class="select-input">
+              <option value="0">Không giới hạn</option>
+              <option value="10">10 giây</option>
+              <option value="15" selected>15 giây</option>
+              <option value="30">30 giây</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn-primary btn-large" id="start-quiz-btn" onclick="startQuiz()">
+          🚀 Bắt Đầu Quiz
+        </button>
+      </div>
+
+      <!-- Quiz Active -->
+      <div class="quiz-active" id="quiz-active" style="display:none">
+        <div class="quiz-header">
+          <div class="quiz-meta">
+            <span id="quiz-q-num">Câu 1/20</span>
+            <span class="quiz-type-label" id="quiz-type-label">Chọn Nghĩa</span>
+          </div>
+          <div class="quiz-timer-wrap" id="quiz-timer-wrap">
+            <div class="quiz-timer-bar">
+              <div class="quiz-timer-fill" id="quiz-timer-fill"></div>
+            </div>
+            <span class="quiz-timer-num" id="quiz-timer-num">15</span>
+          </div>
+          <div class="quiz-score-live">
+            <span id="quiz-correct-live">✅ 0</span>
+            <span id="quiz-wrong-live">❌ 0</span>
+          </div>
+        </div>
+
+        <div class="quiz-question-area">
+          <div class="quiz-question-card" id="quiz-question-card">
+            <div class="question-type-badge" id="q-type-badge">Nghĩa là gì?</div>
+            <div class="question-content" id="question-content">
+              <!-- Dynamic content -->
+            </div>
+          </div>
+        </div>
+
+        <div class="quiz-options-area" id="quiz-options-area">
+          <!-- Dynamic options -->
+        </div>
+
+        <div class="quiz-feedback" id="quiz-feedback" style="display:none">
+          <div class="feedback-icon" id="feedback-icon">✅</div>
+          <div class="feedback-text" id="feedback-text"></div>
+          <div class="feedback-detail" id="feedback-detail"></div>
+          <button class="btn-primary" onclick="nextQuestion()">Câu tiếp theo →</button>
+        </div>
+      </div>
+
+      <!-- Quiz Result -->
+      <div class="quiz-result" id="quiz-result" style="display:none">
+        <div class="result-hero">
+          <div class="result-grade" id="result-grade">A+</div>
+          <div class="result-score-big" id="result-score-big">100%</div>
+          <p id="result-message">Xuất sắc!</p>
+        </div>
+        <div class="result-breakdown">
+          <div class="rb-item rb-correct">
+            <div class="rb-val" id="rb-correct">0</div>
+            <div>Đúng</div>
+          </div>
+          <div class="rb-item rb-wrong">
+            <div class="rb-val" id="rb-wrong">0</div>
+            <div>Sai</div>
+          </div>
+          <div class="rb-item rb-time">
+            <div class="rb-val" id="rb-time">0s</div>
+            <div>Thời gian</div>
+          </div>
+        </div>
+        <div class="wrong-answers-section" id="wrong-answers-section">
+          <h4>📋 Câu trả lời sai:</h4>
+          <div id="wrong-answers-list"></div>
+        </div>
+        <div class="result-actions">
+          <button class="btn-primary" onclick="retryQuiz()">🔄 Làm lại</button>
+          <button class="btn-secondary" onclick="resetQuiz()">📋 Chọn đề mới</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PROGRESS PAGE ===== -->
+    <section class="page" id="page-progress">
+      <div class="page-header">
+        <h2>📊 Tiến Độ Học Tập</h2>
+        <p class="page-subtitle">Theo dõi hành trình học tiếng Trung của bạn</p>
+      </div>
+
+      <div class="progress-overview">
+        <div class="progress-card big-card">
+          <h3>🗺️ Bản Đồ HSK</h3>
+          <div class="hsk-map" id="hsk-map"></div>
+        </div>
+        <div class="progress-card">
+          <h3>📅 Streak</h3>
+          <div class="streak-display">
+            <div class="streak-fire">🔥</div>
+            <div class="streak-big" id="streak-big">0</div>
+            <div class="streak-label">ngày liên tiếp</div>
+          </div>
+          <div class="streak-calendar" id="streak-calendar"></div>
+        </div>
+      </div>
+
+      <div class="progress-charts">
+        <div class="chart-card">
+          <h3>📊 Từ Đã Thuộc Theo Cấp Độ</h3>
+          <div class="bar-chart" id="known-by-level-chart"></div>
+        </div>
+        <div class="chart-card">
+          <h3>🎯 Lịch Sử Quiz</h3>
+          <div id="quiz-history-full"></div>
+        </div>
+      </div>
+
+      <div class="progress-actions">
+        <button class="btn-danger" onclick="resetAllProgress()">🗑️ Xóa tất cả tiến độ</button>
+        <button class="btn-secondary" onclick="exportProgress()">💾 Xuất dữ liệu</button>
+      </div>
+    </section>
+
+    <!-- ===== SEARCH PAGE ===== -->
+    <section class="page" id="page-search">
+      <div class="page-header">
+        <h2>🔍 Tìm Kiếm Từ Điển</h2>
+        <p class="page-subtitle">Tra cứu từ vựng trong kho hơn 11,000 từ HSK</p>
+      </div>
+
+      <div class="search-bar-big">
+        <input type="text" id="main-search-input" placeholder="Nhập chữ Hán, pinyin hoặc nghĩa tiếng Việt/Anh..." class="search-input-big" autocomplete="off">
+        <button class="btn-primary" onclick="doSearch()">🔍 Tìm</button>
+      </div>
+
+      <div class="search-tips">
+        <span>💡 Ví dụ:</span>
+        <button class="tip-btn" onclick="searchFor('爱')">爱</button>
+        <button class="tip-btn" onclick="searchFor('gong zuo')">gong zuo</button>
+        <button class="tip-btn" onclick="searchFor('học')">học</button>
+        <button class="tip-btn" onclick="searchFor('beautiful')">beautiful</button>
+      </div>
+
+      <div class="search-results" id="search-results">
+        <div class="search-empty">
+          <div style="font-size:60px">🔍</div>
+          <p>Nhập từ để tìm kiếm</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== DATA HUB PAGE ===== -->
+    <section class="page" id="page-datahub">
+      <div class="page-header">
+        <h2>📡 Data Hub — Kho Dữ Liệu Tự Động</h2>
+        <p class="page-subtitle">Tự động lấy hàng nghìn câu ví dụ, từ vựng & tài liệu từ các nguồn mở</p>
+      </div>
+
+      <!-- Status bar -->
+      <div class="dh-status-bar" id="dh-status-bar">
+        <div class="dh-stat-pill" id="dh-pill-words">
+          <span class="dh-pill-icon">📖</span>
+          <span class="dh-pill-val" id="dh-count-words">0</span>
+          <span class="dh-pill-label">Từ vựng</span>
+        </div>
+        <div class="dh-stat-pill" id="dh-pill-sents">
+          <span class="dh-pill-icon">💬</span>
+          <span class="dh-pill-val" id="dh-count-sents">0</span>
+          <span class="dh-pill-label">Câu ví dụ</span>
+        </div>
+        <div class="dh-stat-pill" id="dh-pill-extra">
+          <span class="dh-pill-icon">🗂️</span>
+          <span class="dh-pill-val" id="dh-count-extra">0</span>
+          <span class="dh-pill-label">Nguồn đã dùng</span>
+        </div>
+        <div class="dh-stat-pill" id="dh-pill-size">
+          <span class="dh-pill-icon">💾</span>
+          <span class="dh-pill-val" id="dh-count-size">0 KB</span>
+          <span class="dh-pill-label">Cache cục bộ</span>
+        </div>
+      </div>
+
+      <!-- Source cards -->
+      <div class="dh-section-title">🌐 Nguồn Dữ Liệu Mở</div>
+      <div class="dh-sources-grid" id="dh-sources-grid">
+
+        <!-- Source 1: HSK Vocab Complete -->
+        <div class="dh-source-card" id="dh-src-hsk">
+          <div class="dh-src-header">
+            <div class="dh-src-icon">📚</div>
+            <div class="dh-src-info">
+              <div class="dh-src-name">HSK Complete Vocabulary</div>
+              <div class="dh-src-desc">~11,000 từ HSK 1-7 (GitHub CDN)</div>
+            </div>
+            <div class="dh-src-badge badge-available" id="dh-badge-hsk">Sẵn sàng</div>
+          </div>
+          <div class="dh-src-meta">
+            <span>📦 ~3MB</span>
+            <span>🔒 Offline sau lần đầu</span>
+            <span>⭐ Nguồn chính</span>
+          </div>
+          <div class="dh-src-progress" id="dh-prog-hsk">
+            <div class="dh-prog-bar"><div class="dh-prog-fill" id="dh-fill-hsk" style="width:0%"></div></div>
+            <span class="dh-prog-text" id="dh-text-hsk">Chưa tải</span>
+          </div>
+          <button class="dh-fetch-btn" id="dh-btn-hsk" onclick="dhFetch('hsk')">⬇ Tải Xuống</button>
+        </div>
+
+        <!-- Source 2: Tatoeba Sentences -->
+        <div class="dh-source-card" id="dh-src-tatoeba">
+          <div class="dh-src-header">
+            <div class="dh-src-icon">💬</div>
+            <div class="dh-src-info">
+              <div class="dh-src-name">Tatoeba — Câu Ví Dụ</div>
+              <div class="dh-src-desc">Câu thực tế có nghĩa tiếng Việt/Anh</div>
+            </div>
+            <div class="dh-src-badge badge-online" id="dh-badge-tatoeba">Online</div>
+          </div>
+          <div class="dh-src-meta">
+            <span>🌐 API thời gian thực</span>
+            <span>🔍 Tìm theo từ</span>
+            <span>🇻🇳 Có tiếng Việt</span>
+          </div>
+          <div class="dh-src-options">
+            <input type="text" id="dh-tatoeba-word" class="dh-input" placeholder="Nhập từ Hán để lấy câu ví dụ (vd: 工作)">
+            <select id="dh-tatoeba-lang" class="dh-select">
+              <option value="vie">🇻🇳 Tiếng Việt</option>
+              <option value="eng">🇺🇸 Tiếng Anh</option>
+              <option value="cmn">🇨🇳 Chỉ tiếng Trung</option>
+            </select>
+          </div>
+          <div class="dh-src-progress" id="dh-prog-tatoeba">
+            <div class="dh-prog-bar"><div class="dh-prog-fill" id="dh-fill-tatoeba" style="width:0%"></div></div>
+            <span class="dh-prog-text" id="dh-text-tatoeba">Nhập từ để tìm kiếm</span>
+          </div>
+          <button class="dh-fetch-btn" id="dh-btn-tatoeba" onclick="dhFetch('tatoeba')">🔍 Tìm Câu Ví Dụ</button>
+        </div>
+
+        <!-- Source 3: CC-CEDICT Dictionary -->
+        <div class="dh-source-card" id="dh-src-cedict">
+          <div class="dh-src-header">
+            <div class="dh-src-icon">📖</div>
+            <div class="dh-src-info">
+              <div class="dh-src-name">CC-CEDICT Dictionary</div>
+              <div class="dh-src-desc">130,000+ từ điển Trung-Anh đầy đủ nhất</div>
+            </div>
+            <div class="dh-src-badge badge-available" id="dh-badge-cedict">Sẵn sàng</div>
+          </div>
+          <div class="dh-src-meta">
+            <span>📦 ~7MB</span>
+            <span>🏆 130K+ từ</span>
+            <span>🔓 Public Domain</span>
+          </div>
+          <div class="dh-src-options">
+            <input type="text" id="dh-cedict-word" class="dh-input" placeholder="Tìm từ cụ thể (vd: 学习, xuexi)">
+          </div>
+          <div class="dh-src-progress" id="dh-prog-cedict">
+            <div class="dh-prog-bar"><div class="dh-prog-fill" id="dh-fill-cedict" style="width:0%"></div></div>
+            <span class="dh-prog-text" id="dh-text-cedict">Chưa tải</span>
+          </div>
+          <button class="dh-fetch-btn" id="dh-btn-cedict" onclick="dhFetch('cedict')">⬇ Tải & Tìm Kiếm</button>
+        </div>
+
+        <!-- Source 4: Auto Sentence Mining -->
+        <div class="dh-source-card dh-source-premium" id="dh-src-mining">
+          <div class="dh-src-header">
+            <div class="dh-src-icon">⛏️</div>
+            <div class="dh-src-info">
+              <div class="dh-src-name">Auto Sentence Mining</div>
+              <div class="dh-src-desc">Tự động khai thác câu ví dụ cho từng từ bạn đang học</div>
+            </div>
+            <div class="dh-src-badge badge-auto">Tự động</div>
+          </div>
+          <div class="dh-src-meta">
+            <span>🤖 Tự động hóa</span>
+            <span>📊 Theo tiến độ</span>
+            <span>⚡ Batch mode</span>
+          </div>
+          <div class="dh-src-options">
+            <select id="dh-mining-level" class="dh-select">
+              <option value="1">HSK 1 (150 từ)</option>
+              <option value="2">HSK 2 (150 từ)</option>
+              <option value="3" selected>HSK 3 (300 từ)</option>
+              <option value="4">HSK 4 (600 từ)</option>
+              <option value="5">HSK 5 (1300 từ)</option>
+              <option value="6">HSK 6 (2500 từ)</option>
+            </select>
+            <select id="dh-mining-count" class="dh-select">
+              <option value="10">10 câu/từ</option>
+              <option value="5" selected>5 câu/từ</option>
+              <option value="3">3 câu/từ</option>
+            </select>
+          </div>
+          <div class="dh-src-progress" id="dh-prog-mining">
+            <div class="dh-prog-bar"><div class="dh-prog-fill" id="dh-fill-mining" style="width:0%"></div></div>
+            <span class="dh-prog-text" id="dh-text-mining">Chọn cấp độ và bắt đầu</span>
+          </div>
+          <button class="dh-fetch-btn dh-btn-auto" id="dh-btn-mining" onclick="dhFetch('mining')">⛏️ Bắt Đầu Mining</button>
+        </div>
+
+        <!-- Source 5: HSK Level JSON datasets -->
+        <div class="dh-source-card" id="dh-src-levelpack">
+          <div class="dh-src-header">
+            <div class="dh-src-icon">🗃️</div>
+            <div class="dh-src-info">
+              <div class="dh-src-name">HSK Level Packs</div>
+              <div class="dh-src-desc">Bộ dữ liệu riêng biệt từng cấp HSK 1-6</div>
+            </div>
+            <div class="dh-src-badge badge-available" id="dh-badge-levelpack">Sẵn sàng</div>
+          </div>
+          <div class="dh-src-meta">
+            <span>📦 Nhẹ theo cấp</span>
+            <span>⚡ Tải nhanh</span>
+            <span>🗃️ Có pinyin đầy đủ</span>
+          </div>
+          <div class="dh-src-options">
+            <div class="dh-level-checkboxes">
+              <label class="dh-chk"><input type="checkbox" value="1" checked> HSK 1</label>
+              <label class="dh-chk"><input type="checkbox" value="2" checked> HSK 2</label>
+              <label class="dh-chk"><input type="checkbox" value="3" checked> HSK 3</label>
+              <label class="dh-chk"><input type="checkbox" value="4"> HSK 4</label>
+              <label class="dh-chk"><input type="checkbox" value="5"> HSK 5</label>
+              <label class="dh-chk"><input type="checkbox" value="6"> HSK 6</label>
+            </div>
+          </div>
+          <div class="dh-src-progress" id="dh-prog-levelpack">
+            <div class="dh-prog-bar"><div class="dh-prog-fill" id="dh-fill-levelpack" style="width:0%"></div></div>
+            <span class="dh-prog-text" id="dh-text-levelpack">Chưa tải</span>
+          </div>
+          <button class="dh-fetch-btn" id="dh-btn-levelpack" onclick="dhFetch('levelpack')">⬇ Tải Level Packs</button>
+        </div>
+
+        <!-- Source 6: Import custom -->
+        <div class="dh-source-card" id="dh-src-import">
+          <div class="dh-src-header">
+            <div class="dh-src-icon">📂</div>
+            <div class="dh-src-info">
+              <div class="dh-src-name">Import Dữ Liệu Cá Nhân</div>
+              <div class="dh-src-desc">Upload file JSON/CSV từ Anki, Pleco hoặc tự tạo</div>
+            </div>
+            <div class="dh-src-badge badge-manual">Thủ công</div>
+          </div>
+          <div class="dh-src-meta">
+            <span>📁 JSON / CSV</span>
+            <span>🔄 Hợp nhất tự động</span>
+            <span>✏️ Tuỳ chỉnh</span>
+          </div>
+          <div class="dh-src-options">
+            <label class="dh-upload-area" id="dh-upload-area" for="dh-file-input">
+              <span>📂 Kéo thả hoặc click để chọn file</span>
+              <input type="file" id="dh-file-input" accept=".json,.csv,.txt" style="display:none" onchange="dhImportFile(event)">
+            </label>
+          </div>
+          <div class="dh-src-progress" id="dh-prog-import">
+            <div class="dh-prog-bar"><div class="dh-prog-fill" id="dh-fill-import" style="width:0%"></div></div>
+            <span class="dh-prog-text" id="dh-text-import">Chưa có file nào</span>
+          </div>
+          <button class="dh-fetch-btn" id="dh-btn-export" onclick="dhExportAll()">💾 Xuất Tất Cả</button>
+        </div>
+
+      </div>
+
+      <!-- Results area -->
+      <div class="dh-section-title" style="margin-top:32px">📋 Kết Quả Lấy Dữ Liệu</div>
+      <div class="dh-results-toolbar">
+        <input type="text" id="dh-result-search" class="dh-input" placeholder="🔍 Lọc kết quả..." oninput="dhFilterResults()">
+        <button class="dh-tool-btn" onclick="dhClearResults()">🗑️ Xóa kết quả</button>
+        <button class="dh-tool-btn" onclick="dhAddToVocab()">➕ Thêm vào từ vựng</button>
+        <button class="dh-tool-btn" onclick="dhExportResults()">💾 Xuất JSON</button>
+        <span id="dh-result-count" class="dh-result-count">0 kết quả</span>
+      </div>
+      <div class="dh-results" id="dh-results">
+        <div class="dh-results-empty">
+          <div style="font-size:56px">📡</div>
+          <p>Chọn một nguồn dữ liệu bên trên và nhấn tải xuống</p>
+          <p style="font-size:13px;color:var(--text-muted)">Dữ liệu sẽ được lưu cục bộ và tích hợp vào bài học</p>
+        </div>
+      </div>
+
+      <!-- Cache manager -->
+      <div class="dh-section-title" style="margin-top:32px">⚙️ Quản Lý Cache</div>
+      <div class="dh-cache-grid" id="dh-cache-grid">
+        <!-- Rendered by JS -->
+      </div>
+      <div class="dh-cache-actions">
+        <button class="btn-secondary" onclick="dhRefreshCacheInfo()">🔄 Làm mới thông tin</button>
+        <button class="btn-danger" onclick="dhClearAllCache()">🗑️ Xóa toàn bộ cache</button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Word Detail Modal -->
+  <div class="modal-overlay" id="modal-overlay" onclick="closeModal()">
+    <div class="word-modal" id="word-modal" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div class="modal-content" id="modal-content"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/datahub.js"></script>
+</body>
+</html>
